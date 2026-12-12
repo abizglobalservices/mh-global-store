@@ -21,8 +21,9 @@
   #enter{margin-top:20px;padding:14px 44px;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-family:Arial,sans-serif;font-size:13px;letter-spacing:.42em;text-indent:.42em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s,background .3s,color .3s}
   #enter.show{opacity:1;pointer-events:auto}
   #enter:hover{background:var(--gold);color:#0a0f16}
-  #site{opacity:0;transition:opacity 1s .3s}
-  #site.show{opacity:1}
+  #site{opacity:0;visibility:hidden;transition:opacity 1s .3s}
+  body.locked{overflow:hidden}
+  #site.show{opacity:1;visibility:visible}
   header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;background:rgba(7,11,18,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(217,169,74,.25)}
   .logo{font-size:20px;letter-spacing:.22em;color:var(--gold2)}
   nav a{color:#dbe6f2;text-decoration:none;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.2em;margin-left:22px}
@@ -49,7 +50,7 @@
 {"imports":{"three":"./three.module.js"}}
 </script>
 </head>
-<body>
+<body class="locked">
 
 <div id="loader">
   <div id="stage"></div>
@@ -95,8 +96,8 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(36, innerWidth/innerHeight, 0.1, 100);
 function fitCamera(){ const a = innerWidth/innerHeight; camera.aspect = a; camera.position.z = a < 1 ? 6.4/a : 5.6; camera.updateProjectionMatrix(); }
 camera.position.set(0, 0.15, 5.6); fitCamera();
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.35 : 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -125,50 +126,51 @@ const R = 1.3;
 
 /* parts that start spread apart and join as loading completes */
 const parts = [];
-function reg(obj, spread){
+function reg(obj, spread, delay){
   obj.userData.home = { p: obj.position.clone(), r: obj.rotation.clone(), s: obj.scale.clone() };
   obj.userData.spread = spread;
+  obj.userData.delay = delay || 0;
   parts.push(obj);
 }
 
 const earthTex = new THREE.TextureLoader().load('./earth-gold.jpg');
 const inner = new THREE.Mesh(
-  new THREE.SphereGeometry(R*0.97, 48, 32),
-  new THREE.MeshStandardMaterial({ map: earthTex, flatShading: true, roughness: 0.38, metalness: 0.18, envMapIntensity: 0.55, transparent: true })
+  new THREE.SphereGeometry(R*0.97, 40, 28),
+  new THREE.MeshStandardMaterial({ map: earthTex, flatShading: true, roughness: 0.38, metalness: 0.18, envMapIntensity: 0.55 })
 );
 logo.add(inner);
-reg(inner, { p: new THREE.Vector3(0, 2.6, -1.2), r: new THREE.Euler(0.35, 0.8, 0.15), s: 0.85, o: 0.3 });
+reg(inner, { p: new THREE.Vector3(0, 2.6, -1.2), r: new THREE.Euler(0.35, 0.8, 0.15), s: 0.85 }, 0);
 
-const wireMat = new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.28, envMapIntensity: 1.2, transparent: true });
+const wireMat = new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.28, envMapIntensity: 1.2 });
 const wire = new THREE.Group();
 for (let i=0;i<12;i++){
-  const t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0075, 8, 128), wireMat.clone());
+  const t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0075, 6, 72), wireMat.clone());
   t.rotation.y = i*Math.PI/12;
   wire.add(t);
   const dir = new THREE.Vector3(Math.sin(i*Math.PI/6), (i%3-1)*0.5, Math.cos(i*Math.PI/6)).normalize();
-  reg(t, { p: dir.multiplyScalar(2.9), r: new THREE.Euler(0.3*Math.sin(i*1.7), 0.45*Math.cos(i*1.3), 0.25*Math.sin(i)), s: 1.25, o: 0.4 });
+  reg(t, { p: dir.multiplyScalar(2.9), r: new THREE.Euler(0.3*Math.sin(i*1.7), 0.45*Math.cos(i*1.3), 0.25*Math.sin(i)), s: 1.25 }, 0.04 + i*0.016);
 }
 [-60,-40,-20,0,20,40,60].forEach((deg,k)=>{
   const lat = deg*Math.PI/180, r = R*Math.cos(lat), y = R*Math.sin(lat);
-  const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0075, 8, 128), wireMat.clone());
+  const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0075, 6, 72), wireMat.clone());
   t.rotation.x = Math.PI/2; t.position.y = y;
   wire.add(t);
-  reg(t, { p: new THREE.Vector3((k-3)*0.75, y*2.2 + (k-3)*0.55, 0.5*Math.sin(k*2.1)), r: new THREE.Euler(0.28*Math.sin(k*1.9), 0.2*Math.cos(k), 0.22*Math.sin(k*1.4)), s: 1.2, o: 0.4 });
+  reg(t, { p: new THREE.Vector3((k-3)*0.75, y*2.2 + (k-3)*0.55, 0.5*Math.sin(k*2.1)), r: new THREE.Euler(0.28*Math.sin(k*1.9), 0.2*Math.cos(k), 0.22*Math.sin(k*1.4)), s: 1.2 }, 0.08 + k*0.03);
 });
 logo.add(wire);
 
 const ring = new THREE.Mesh(
-  new THREE.TorusGeometry(R*1.32, 0.035, 20, 160),
-  new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.22, envMapIntensity: 1.4, transparent: true })
+  new THREE.TorusGeometry(R*1.32, 0.035, 14, 96),
+  new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 })
 );
 ring.rotation.set(1.45, 0.1, -0.45);
 logo.add(ring);
-reg(ring, { p: new THREE.Vector3(0.4, -2.9, 0.6), r: new THREE.Euler(0.45, 0.5, 0.35), s: 1.35, o: 0.35 });
+reg(ring, { p: new THREE.Vector3(0.4, -2.9, 0.6), r: new THREE.Euler(0.45, 0.5, 0.35), s: 1.35 }, 0.3);
 
-const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 1, roughness: 0.32, envMapIntensity: 0.9, transparent: true });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 1, roughness: 0.32, envMapIntensity: 0.9 });
 new FontLoader().load('./droid_serif_bold.typeface.json', font => {
   function letter(ch){
-    const geo = new TextGeometry(ch, { font, size: 0.74, height: 0.3, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.028, bevelSegments: 4 });
+    const geo = new TextGeometry(ch, { font, size: 0.74, height: 0.3, curveSegments: 8, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.028, bevelSegments: 3 });
     geo.computeBoundingBox();
     const w = geo.boundingBox.max.x - geo.boundingBox.min.x;
     const hgt = geo.boundingBox.max.y - geo.boundingBox.min.y;
@@ -181,8 +183,10 @@ new FontLoader().load('./droid_serif_bold.typeface.json', font => {
   L.m.position.set(-total/2 + L.w/2, 0, R*0.7);
   Rr.m.position.set(total/2 - Rr.w/2, 0, R*0.7);
   logo.add(L.m, Rr.m);
-  reg(L.m, { p: new THREE.Vector3(-2.6, 0.9, 1.0), r: new THREE.Euler(0.12, -0.45, 0.2), s: 1, o: 0.25 });
-  reg(Rr.m, { p: new THREE.Vector3(2.6, -0.9, 1.0), r: new THREE.Euler(-0.12, 0.45, -0.2), s: 1, o: 0.25 });
+  reg(L.m, { p: new THREE.Vector3(-2.6, 0.9, 1.0), r: new THREE.Euler(0.12, -0.45, 0.2), s: 1 }, 0.38);
+  reg(Rr.m, { p: new THREE.Vector3(2.6, -0.9, 1.0), r: new THREE.Euler(-0.12, 0.45, -0.2), s: 1 }, 0.46);
+  applyTimeline(0);
+  startTimeline();
 });
 
 const pGeo = new THREE.BufferGeometry();
@@ -195,27 +199,31 @@ pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
 const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xf3d27a, size: 0.022, transparent: true, opacity: 0.75 }));
 scene.add(dust);
 
-/* assemble factor: 0 = fully spread, 1 = joined */
-let assemble = 0, assembled = false, settleT = 0;
-function applyAssemble(a){
+/* smooth timeline: 0 = fully spread, 1 = joined. Driven by rAF clock, no interval jumps. */
+const DURATION = 3600;
+let assembled = false, started = false, tlStart = 0, settleStart = 0, spinAngle = 0, rendering = true;
+const easeOutCubic = x => 1 - Math.pow(1-x, 3);
+const clamp01 = x => Math.max(0, Math.min(1, x));
+
+function applyTimeline(t01){
   for (const o of parts){
-    const home = o.userData.home, sp = o.userData.spread;
-    o.position.set(
-      home.p.x + sp.p.x*(1-a),
-      home.p.y + sp.p.y*(1-a),
-      home.p.z + sp.p.z*(1-a)
-    );
-    o.rotation.set(
-      home.r.x + sp.r.x*(1-a),
-      home.r.y + sp.r.y*(1-a),
-      home.r.z + sp.r.z*(1-a)
-    );
-    const s = home.s.x + (sp.s - home.s.x)*(1-a);
-    o.scale.set(s, s, s);
-    if (o.material && sp.o !== undefined) o.material.opacity = sp.o + (1-sp.o)*a;
+    const home = o.userData.home, sp = o.userData.spread, d = o.userData.delay || 0;
+    const local = easeOutCubic(clamp01((t01 - d) / (1 - d)));
+    const k = 1 - local;
+    o.position.set(home.p.x + sp.p.x*k, home.p.y + sp.p.y*k, home.p.z + sp.p.z*k);
+    o.rotation.set(home.r.x + sp.r.x*k, home.r.y + sp.r.y*k, home.r.z + sp.r.z*k);
+    const sc = home.s.x + (sp.s - home.s.x)*k;
+    o.scale.set(sc, sc, sc);
   }
 }
-applyAssemble(0);
+applyTimeline(0);
+
+function startTimeline(){
+  if (started) return;
+  started = true;
+  tlStart = performance.now();
+}
+setTimeout(startTimeline, 1200); /* fallback if font is slow */
 
 let dragging=false, px=0, py=0, vx=0, vy=0, mx=0, my=0;
 stage.addEventListener('pointerdown', e=>{ dragging=true; px=e.clientX; py=e.clientY; });
@@ -227,31 +235,6 @@ addEventListener('pointermove', e=>{
   logo.rotation.y += (e.clientX-px)*0.009; logo.rotation.x += (e.clientY-py)*0.005;
   px=e.clientX; py=e.clientY;
 });
-
-const clock = new THREE.Clock();
-function loop(){
-  requestAnimationFrame(loop);
-  const t = clock.getElapsedTime();
-  if (assembled){
-    settleT += 0.016;
-    const over = Math.sin(Math.min(settleT*6, Math.PI)) * 0.05 * Math.max(0, 1-settleT*1.6);
-    applyAssemble(1 + over);
-    if(!dragging){
-      logo.rotation.y += 0.008 + vx; vx *= 0.96;
-      logo.rotation.x += vy; vy *= 0.95; logo.rotation.x *= 0.99;
-      logo.rotation.x += ((my*0.25) - logo.rotation.x)*0.02;
-    }
-    inner.rotation.y = t*0.05;
-    wire.rotation.y = t*0.05;
-  } else {
-    logo.rotation.y = Math.sin(t*0.4)*0.12;
-  }
-  logo.position.y = 1.35 + Math.sin(t*1.3)*0.045;
-  dust.rotation.y = t*0.02;
-  renderer.render(scene, camera);
-}
-loop();
-addEventListener('resize', ()=>{ fitCamera(); renderer.setSize(innerWidth, innerHeight); });
 
 /* brand text letters rise one by one after joining (Litho style) */
 document.querySelectorAll('.brand-mh,.brand-sub').forEach(el=>{
@@ -268,27 +251,55 @@ function revealBrand(){
   document.querySelectorAll('.brand-mh span,.brand-sub span').forEach(s=>{ s.style.opacity = 1; s.style.transform = 'none'; });
 }
 
-let p = 0;
 const bar = document.getElementById('bar'), pct = document.getElementById('pct'), enter = document.getElementById('enter');
-const easeOut = x => x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2;
-const iv = setInterval(()=>{
-  p += Math.random()*2.4 + 1.9;
-  if(p >= 100){
-    p = 100; clearInterval(iv);
-    pct.textContent = '100% — READY';
-    assemble = 1; applyAssemble(1); assembled = true;
-    revealBrand();
-    setTimeout(()=> enter.classList.add('show'), 500);
+const clock = new THREE.Clock();
+function loop(){
+  if (!rendering) return;
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  if (started && !assembled){
+    const t01 = clamp01((performance.now() - tlStart) / DURATION);
+    applyTimeline(t01);
+    const pc = Math.floor(t01*100);
+    pct.textContent = pc + '%';
+    bar.style.width = (t01*100) + '%';
+    logo.rotation.y = Math.sin(t*0.4)*0.1;
+    if (t01 >= 1){
+      assembled = true;
+      settleStart = performance.now();
+      pct.textContent = '100% \u2014 READY';
+      revealBrand();
+      setTimeout(()=> enter.classList.add('show'), 450);
+    }
+  } else if (assembled){
+    const st = (performance.now() - settleStart)/1000;
+    const pulse = st < 0.9 ? Math.sin(st/0.9*Math.PI)*0.02 : 0;
+    logo.scale.setScalar(1 + pulse);
+    spinAngle += dt*0.14;
+    inner.rotation.y = spinAngle;
+    wire.rotation.y = spinAngle;
+    if(!dragging){
+      logo.rotation.y += dt*0.35 + vx; vx *= 0.94;
+      logo.rotation.x += vy; vy *= 0.94;
+      logo.rotation.x += ((my*0.22) - logo.rotation.x)*Math.min(1, dt*3);
+    }
   } else {
-    pct.textContent = Math.floor(p) + '%';
-    assemble = easeOut(p/100);
-    applyAssemble(assemble);
+    logo.rotation.y = Math.sin(t*0.4)*0.1;
   }
-  bar.style.width = p + '%';
-}, 85);
+  logo.position.y = 1.35 + Math.sin(t*1.3)*0.04;
+  dust.rotation.y = t*0.02;
+  renderer.render(scene, camera);
+}
+loop();
+addEventListener('resize', ()=>{ fitCamera(); renderer.setSize(innerWidth, innerHeight); });
+
 enter.addEventListener('click', ()=>{
   document.getElementById('loader').classList.add('done');
   document.getElementById('site').classList.add('show');
+  document.body.classList.remove('locked');
+  setTimeout(()=>{ rendering = false; }, 1400);
   const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }), {threshold:.15});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 });
