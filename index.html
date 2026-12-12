@@ -94,8 +94,24 @@ import { TextGeometry } from './TextGeometry.js';
 const stage = document.getElementById('stage');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(36, innerWidth/innerHeight, 0.1, 100);
-function fitCamera(){ const a = innerWidth/innerHeight; camera.aspect = a; camera.position.z = a < 1 ? 6.4/a : 5.6; camera.updateProjectionMatrix(); }
-camera.position.set(0, 0.15, 5.6); fitCamera();
+let logoY = 0.6, logoScale = 1, spreadSX = 1, spreadSY = 1;
+function fitCamera(){
+  const a = innerWidth/innerHeight;
+  camera.aspect = a;
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  // distance so the whole logo (radius ~1.85 incl. ring) fits width and height with margin
+  const needH = 2.35, needW = 2.05;
+  camera.position.z = Math.max(needH/tanH, needW/(tanH*a));
+  camera.updateProjectionMatrix();
+  const hh = tanH * camera.position.z;      // visible half-height at logo plane
+  const hw = hh * a;                        // visible half-width
+  logoScale = Math.min(1, (hh*0.54)/1.85, (hw*0.88)/1.85);
+  logoY = Math.min(hh*0.34, hh - 1.85*logoScale - 0.30);
+  if (logoY < 0) logoY = 0;
+  spreadSX = Math.min(1, (hw*0.92)/3.4);
+  spreadSY = Math.min(1, (hh*0.80)/3.0);
+}
+camera.position.set(0, 0, 7); fitCamera();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.35 : 1.6));
 renderer.setSize(innerWidth, innerHeight);
@@ -210,7 +226,7 @@ function applyTimeline(t01){
     const home = o.userData.home, sp = o.userData.spread, d = o.userData.delay || 0;
     const local = easeOutCubic(clamp01((t01 - d) / (1 - d)));
     const k = 1 - local;
-    o.position.set(home.p.x + sp.p.x*k, home.p.y + sp.p.y*k, home.p.z + sp.p.z*k);
+    o.position.set(home.p.x + sp.p.x*spreadSX*k, home.p.y + sp.p.y*spreadSY*k, home.p.z + sp.p.z*k);
     o.rotation.set(home.r.x + sp.r.x*k, home.r.y + sp.r.y*k, home.r.z + sp.r.z*k);
     const sc = home.s.x + (sp.s - home.s.x)*k;
     o.scale.set(sc, sc, sc);
@@ -276,7 +292,7 @@ function loop(){
   } else if (assembled){
     const st = (performance.now() - settleStart)/1000;
     const pulse = st < 0.9 ? Math.sin(st/0.9*Math.PI)*0.02 : 0;
-    logo.scale.setScalar(1 + pulse);
+    logo.scale.setScalar(logoScale * (1 + pulse));
     spinAngle += dt*0.14;
     inner.rotation.y = spinAngle;
     wire.rotation.y = spinAngle;
@@ -288,12 +304,18 @@ function loop(){
   } else {
     logo.rotation.y = Math.sin(t*0.4)*0.1;
   }
-  logo.position.y = 1.35 + Math.sin(t*1.3)*0.04;
+  logo.position.y = logoY + Math.sin(t*1.3)*0.04;
+  if (!assembled) logo.scale.setScalar(logoScale);
   dust.rotation.y = t*0.02;
   renderer.render(scene, camera);
 }
 loop();
-addEventListener('resize', ()=>{ fitCamera(); renderer.setSize(innerWidth, innerHeight); });
+let lastW = innerWidth, lastH = innerHeight;
+addEventListener('resize', ()=>{
+  if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 140) return;
+  lastW = innerWidth; lastH = innerHeight;
+  fitCamera(); renderer.setSize(innerWidth, innerHeight);
+});
 
 enter.addEventListener('click', ()=>{
   document.getElementById('loader').classList.add('done');
