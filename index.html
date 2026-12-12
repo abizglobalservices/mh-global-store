@@ -8,7 +8,7 @@
   *{margin:0;padding:0;box-sizing:border-box}
   :root{--gold:#d9a94a;--gold2:#f3d27a;--ink:#0a0f16}
   body{background:#070b12;color:#eef2f7;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
-  #loader{position:fixed;inset:0;z-index:50;background:radial-gradient(1000px 700px at 50% 40%,#1a2432 0%,#0d141f 55%,#060a11 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1s cubic-bezier(.76,0,.24,1),opacity .8s}
+  #loader{position:fixed;inset:0;z-index:50;background:radial-gradient(1000px 700px at 50% 40%,#1a2432 0%,#0d141f 55%,#060a11 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transition:transform 1s cubic-bezier(.76,0,.24,1),opacity .8s}
   #loader.done{transform:translateY(-100%);opacity:.98;pointer-events:none}
   #stage{position:absolute;inset:0;z-index:0}
   #loader>*:not(#stage){position:relative;z-index:2}
@@ -45,6 +45,14 @@
   footer{padding:34px 5vw;border-top:1px solid rgba(217,169,74,.25);text-align:center;font-family:Arial,sans-serif;font-size:12px;color:#8fa3b8;letter-spacing:.14em}
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}
   .reveal.in{opacity:1;transform:none}
+  /* short screens: compact text block so the logo zone keeps room and nothing overlaps */
+  @media (max-height:500px){
+    .brand-mh{font-size:24px}
+    .brand-sub{font-size:11px;margin-top:4px}
+    .barwrap{margin-top:14px}
+    .pct{margin-top:6px}
+    #enter{margin-top:12px;padding:10px 32px}
+  }
 </style>
 <script type="importmap">
 {"imports":{"three":"./three.module.js"}}
@@ -99,15 +107,35 @@ function fitCamera(){
   const a = innerWidth/innerHeight;
   camera.aspect = a;
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  // distance so the whole logo (radius ~1.85 incl. ring) fits width and height with margin
   const needH = 2.35, needW = 2.05;
   camera.position.z = Math.max(needH/tanH, needW/(tanH*a));
   camera.updateProjectionMatrix();
   const hh = tanH * camera.position.z;      // visible half-height at logo plane
   const hw = hh * a;                        // visible half-width
-  logoScale = Math.min(1, (hh*0.54)/1.85, (hw*0.88)/1.85);
-  logoY = Math.min(hh*0.34, hh - 1.85*logoScale - 0.30);
-  if (logoY < 0) logoY = 0;
+  const pxPerWorld = innerHeight / (2*hh);
+  /* Two zones: the text block height is reserved first, then the logo is fitted
+     into the space above it. The globe bottom can never reach the text zone,
+     so MH GLOBAL STORE, the percent, the bar and the button never sit inside
+     the logo on any screen size. The whole composition is centred as a group. */
+  const brandEl = document.querySelector('.brand-mh');
+  const enterEl = document.getElementById('enter');
+  let textH = 210;
+  if (brandEl && enterEl){
+    const b = brandEl.getBoundingClientRect(), e = enterEl.getBoundingClientRect();
+    if (e.bottom > b.top) textH = e.bottom - b.top;
+  }
+  const GAP = 22, TOP_MIN = 14, BOTTOM_MIN = 18;
+  const V_R = 1.36, H_R = 1.85;   // vertical radius incl. float margin, horizontal incl. ring
+  const availH = innerHeight - textH - GAP - TOP_MIN - BOTTOM_MIN;
+  const scaleByH = availH / pxPerWorld / (2*V_R);
+  const scaleByW = (innerWidth - 28) / pxPerWorld / (2*H_R);
+  logoScale = Math.max(0.1, Math.min(1, scaleByH, scaleByW));
+  const logoDiaPx = 2*V_R*logoScale*pxPerWorld;
+  const totalH = logoDiaPx + GAP + textH;
+  const compTop = Math.max(TOP_MIN, (innerHeight - totalH)/2);
+  const logoCenterYPx = compTop + logoDiaPx/2;
+  logoY = (innerHeight/2 - logoCenterYPx) / pxPerWorld;
+  if (brandEl) brandEl.style.marginTop = (compTop + logoDiaPx + GAP) + 'px';
   spreadSX = Math.min(1, (hw*0.92)/3.4);
   spreadSY = Math.min(1, (hh*0.80)/3.0);
 }
