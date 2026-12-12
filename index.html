@@ -10,7 +10,9 @@
   body{background:#070b12;color:#eef2f7;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
   #loader{position:fixed;inset:0;z-index:50;background:radial-gradient(1000px 700px at 50% 40%,#1a2432 0%,#0d141f 55%,#060a11 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1s cubic-bezier(.76,0,.24,1),opacity .8s}
   #loader.done{transform:translateY(-100%);opacity:.98;pointer-events:none}
-  #stage{width:min(80vw,430px);height:min(80vw,430px)}
+  #stage{position:absolute;inset:0;z-index:0}
+  #loader>*:not(#stage){position:relative;z-index:2}
+  
   .brand-mh{font-size:clamp(30px,6vw,44px);letter-spacing:.18em;text-indent:.18em;color:var(--gold2);text-align:center;margin-top:2px;text-shadow:0 2px 18px rgba(217,169,74,.35)}
   .brand-sub{font-family:Arial,sans-serif;font-size:clamp(12px,2.6vw,17px);letter-spacing:.52em;text-indent:.52em;color:#e8cf8f;text-align:center;margin-top:6px}
   .barwrap{margin-top:26px;width:min(62vw,330px);height:3px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
@@ -90,11 +92,12 @@ import { TextGeometry } from './TextGeometry.js';
 
 const stage = document.getElementById('stage');
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-camera.position.set(0, 0.15, 5.6);
+const camera = new THREE.PerspectiveCamera(36, innerWidth/innerHeight, 0.1, 100);
+function fitCamera(){ const a = innerWidth/innerHeight; camera.aspect = a; camera.position.z = a < 1 ? 6.4/a : 5.6; camera.updateProjectionMatrix(); }
+camera.position.set(0, 0.15, 5.6); fitCamera();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 stage.appendChild(renderer.domElement);
@@ -134,7 +137,7 @@ const inner = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ map: earthTex, flatShading: true, roughness: 0.38, metalness: 0.18, envMapIntensity: 0.55, transparent: true })
 );
 logo.add(inner);
-reg(inner, { p: new THREE.Vector3(0, 0.55, -0.7), r: new THREE.Euler(0.7, 1.4, 0.3), s: 0.8, o: 0.25 });
+reg(inner, { p: new THREE.Vector3(0, 2.6, -1.2), r: new THREE.Euler(0.35, 0.8, 0.15), s: 0.85, o: 0.3 });
 
 const wireMat = new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.28, envMapIntensity: 1.2, transparent: true });
 const wire = new THREE.Group();
@@ -143,14 +146,14 @@ for (let i=0;i<12;i++){
   t.rotation.y = i*Math.PI/12;
   wire.add(t);
   const dir = new THREE.Vector3(Math.sin(i*Math.PI/6), (i%3-1)*0.5, Math.cos(i*Math.PI/6)).normalize();
-  reg(t, { p: dir.multiplyScalar(0.85), r: new THREE.Euler(0.5*Math.sin(i*1.7), 0.9*Math.cos(i*1.3), 0.4*Math.sin(i)), s: 1.18, o: 0.35 });
+  reg(t, { p: dir.multiplyScalar(2.9), r: new THREE.Euler(0.3*Math.sin(i*1.7), 0.45*Math.cos(i*1.3), 0.25*Math.sin(i)), s: 1.25, o: 0.4 });
 }
 [-60,-40,-20,0,20,40,60].forEach((deg,k)=>{
   const lat = deg*Math.PI/180, r = R*Math.cos(lat), y = R*Math.sin(lat);
   const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0075, 8, 128), wireMat.clone());
   t.rotation.x = Math.PI/2; t.position.y = y;
   wire.add(t);
-  reg(t, { p: new THREE.Vector3((k-3)*0.16, y*1.1 + (k-3)*0.22, 0.25*Math.sin(k*2.1)), r: new THREE.Euler(0.45*Math.sin(k*1.9), 0.3*Math.cos(k), 0.35*Math.sin(k*1.4)), s: 1.15, o: 0.35 });
+  reg(t, { p: new THREE.Vector3((k-3)*0.75, y*2.2 + (k-3)*0.55, 0.5*Math.sin(k*2.1)), r: new THREE.Euler(0.28*Math.sin(k*1.9), 0.2*Math.cos(k), 0.22*Math.sin(k*1.4)), s: 1.2, o: 0.4 });
 });
 logo.add(wire);
 
@@ -160,7 +163,7 @@ const ring = new THREE.Mesh(
 );
 ring.rotation.set(1.45, 0.1, -0.45);
 logo.add(ring);
-reg(ring, { p: new THREE.Vector3(0.5, -0.7, 0.4), r: new THREE.Euler(0.8, 0.9, 0.6), s: 1.3, o: 0.3 });
+reg(ring, { p: new THREE.Vector3(0.4, -2.9, 0.6), r: new THREE.Euler(0.45, 0.5, 0.35), s: 1.35, o: 0.35 });
 
 const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 1, roughness: 0.32, envMapIntensity: 0.9, transparent: true });
 new FontLoader().load('./droid_serif_bold.typeface.json', font => {
@@ -178,8 +181,8 @@ new FontLoader().load('./droid_serif_bold.typeface.json', font => {
   L.m.position.set(-total/2 + L.w/2, 0, R*0.7);
   Rr.m.position.set(total/2 - Rr.w/2, 0, R*0.7);
   logo.add(L.m, Rr.m);
-  reg(L.m, { p: new THREE.Vector3(-1.15, 0.5, 0.9), r: new THREE.Euler(0.2, -0.7, 0.35), s: 1, o: 0.2 });
-  reg(Rr.m, { p: new THREE.Vector3(1.15, -0.5, 0.9), r: new THREE.Euler(-0.2, 0.7, -0.35), s: 1, o: 0.2 });
+  reg(L.m, { p: new THREE.Vector3(-2.6, 0.9, 1.0), r: new THREE.Euler(0.12, -0.45, 0.2), s: 1, o: 0.25 });
+  reg(Rr.m, { p: new THREE.Vector3(2.6, -0.9, 1.0), r: new THREE.Euler(-0.12, 0.45, -0.2), s: 1, o: 0.25 });
 });
 
 const pGeo = new THREE.BufferGeometry();
@@ -243,12 +246,12 @@ function loop(){
   } else {
     logo.rotation.y = Math.sin(t*0.4)*0.12;
   }
-  logo.position.y = Math.sin(t*1.3)*0.045;
+  logo.position.y = 1.35 + Math.sin(t*1.3)*0.045;
   dust.rotation.y = t*0.02;
   renderer.render(scene, camera);
 }
 loop();
-addEventListener('resize', ()=> renderer.setSize(stage.clientWidth, stage.clientHeight));
+addEventListener('resize', ()=>{ fitCamera(); renderer.setSize(innerWidth, innerHeight); });
 
 /* brand text letters rise one by one after joining (Litho style) */
 document.querySelectorAll('.brand-mh,.brand-sub').forEach(el=>{
