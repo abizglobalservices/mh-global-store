@@ -1,299 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MH Global Store — Premium Products, Global Standards</title>
-<meta name="description" content="MH Global Store. Premium products with global standards.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MH Global Store — Premium Shopping</title>
 <style>
-  :root{
-    --bg:#0b0f16; --bg2:#11161f; --gold:#d4af37; --gold2:#f3d27a; --gold-dim:#9a7b24;
-    --text:#e8e4d8; --muted:#9aa3ad; --card:#141a24; --line:rgba(212,175,55,.22);
-  }
   *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;overflow-x:hidden}
-  ::selection{background:var(--gold);color:#111}
-
-  /* ---------- LOADER ---------- */
-  #loader{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#1a212e 0%,#0b0f16 62%,#070a0f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1.1s cubic-bezier(.76,0,.24,1),opacity .9s ease}
+  :root{--gold:#d9a94a;--gold2:#f3d27a;--ink:#0a0f16}
+  body{background:#070b12;color:#eef2f7;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+  #loader{position:fixed;inset:0;z-index:50;background:radial-gradient(1000px 700px at 50% 40%,#1a2432 0%,#0d141f 55%,#060a11 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1s cubic-bezier(.76,0,.24,1),opacity .8s}
   #loader.done{transform:translateY(-100%);opacity:.98;pointer-events:none}
-  #gl{width:min(72vw,430px);height:min(72vw,430px);display:block}
-  .load-brand{font-family:'Playfair Display',serif;font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:.14em;color:var(--gold2);margin-top:6px;text-align:center;line-height:1.05;text-shadow:0 2px 24px rgba(212,175,55,.35)}
-  .load-sub{font-size:clamp(11px,2.4vw,15px);letter-spacing:.62em;color:var(--gold);margin-top:8px;text-indent:.62em;font-weight:500}
-  .load-bar-wrap{width:min(64vw,320px);height:2px;background:rgba(212,175,55,.18);margin-top:30px;border-radius:2px;overflow:hidden}
-  #loadBar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold-dim),var(--gold2));border-radius:2px;transition:width .18s ease}
-  #loadPct{margin-top:12px;font-size:13px;letter-spacing:.3em;color:var(--muted);font-weight:500}
-  #enterBtn{margin-top:26px;padding:14px 44px;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-family:'Inter',sans-serif;font-size:13px;letter-spacing:.34em;text-indent:.34em;cursor:pointer;border-radius:2px;opacity:0;transform:translateY(10px);pointer-events:none;transition:all .6s ease}
-  #enterBtn.show{opacity:1;transform:none;pointer-events:auto}
-  #enterBtn:hover{background:var(--gold);color:#141414;box-shadow:0 0 34px rgba(212,175,55,.45)}
-
-  /* ---------- SITE ---------- */
-  #site{opacity:0;transition:opacity 1s ease .35s}
-  #site.in{opacity:1}
-  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,5vw,56px);background:linear-gradient(180deg,rgba(11,15,22,.92),rgba(11,15,22,0));backdrop-filter:blur(6px)}
-  .logo-txt{font-family:'Playfair Display',serif;font-weight:800;font-size:22px;letter-spacing:.12em;color:var(--gold2)}
-  .logo-txt span{display:block;font-family:'Inter',sans-serif;font-weight:500;font-size:9px;letter-spacing:.5em;color:var(--gold)}
-  nav{display:flex;gap:clamp(14px,3vw,34px);font-size:13px;letter-spacing:.14em}
-  nav a{color:var(--text);text-decoration:none;opacity:.85}
-  nav a:hover{color:var(--gold2);opacity:1}
-  @media(max-width:640px){nav{display:none}}
-  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 70px;background:radial-gradient(ellipse at 50% 30%,#1c2431 0%,var(--bg) 65%)}
-  .hero .kicker{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:var(--gold);margin-bottom:22px}
-  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,7.5vw,76px);font-weight:800;line-height:1.08;max-width:900px}
-  .hero h1 em{font-style:normal;color:var(--gold2)}
-  .hero p{margin-top:22px;max-width:560px;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.7;font-weight:300}
-  .hero .cta{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-  .btn{padding:15px 36px;border-radius:2px;font-size:13px;letter-spacing:.22em;text-decoration:none;transition:all .35s}
-  .btn-gold{background:var(--gold);color:#141414;font-weight:600}
-  .btn-gold:hover{background:var(--gold2);box-shadow:0 8px 30px rgba(212,175,55,.35)}
-  .btn-line{border:1px solid var(--line);color:var(--text)}
-  .btn-line:hover{border-color:var(--gold);color:var(--gold2)}
-  .stats{display:flex;gap:clamp(24px,6vw,80px);margin-top:64px;flex-wrap:wrap;justify-content:center}
-  .stat b{font-family:'Playfair Display',serif;font-size:clamp(28px,4.5vw,42px);color:var(--gold2);display:block}
-  .stat span{font-size:11px;letter-spacing:.3em;color:var(--muted)}
-  section{padding:90px clamp(18px,6vw,70px);max-width:1240px;margin:0 auto}
-  .sec-head{text-align:center;margin-bottom:48px}
-  .sec-head .kicker{font-size:11px;letter-spacing:.5em;text-indent:.5em;color:var(--gold)}
-  .sec-head h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4.5vw,44px);font-weight:700;margin-top:12px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;perspective:1100px}
-  .card{background:linear-gradient(160deg,#171e2a,#10151e);border:1px solid var(--line);border-radius:10px;overflow:hidden;transform-style:preserve-3d;transition:border-color .3s;will-change:transform}
-  .card:hover{border-color:rgba(212,175,55,.55)}
-  .card .ph{height:210px;background-size:cover;background-position:center;position:relative}
-  .card .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(16,21,30,.85))}
-  .card .body{padding:20px 22px 24px}
-  .card h3{font-family:'Playfair Display',serif;font-size:20px;color:#f0ead6}
-  .card p{color:var(--muted);font-size:14px;line-height:1.6;margin-top:8px;font-weight:300}
-  .card .price{margin-top:14px;color:var(--gold2);font-weight:600;letter-spacing:.06em}
-  .card .tag{position:absolute;top:14px;left:14px;z-index:2;background:rgba(11,15,22,.8);border:1px solid var(--line);color:var(--gold2);font-size:10px;letter-spacing:.26em;padding:6px 10px;border-radius:2px}
-  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
-  .why .w{border:1px solid var(--line);border-radius:10px;padding:28px 24px;background:rgba(255,255,255,.015)}
-  .why h3{font-family:'Playfair Display',serif;color:var(--gold2);font-size:19px;margin-bottom:10px}
-  .why p{color:var(--muted);font-size:14px;line-height:1.65;font-weight:300}
-  .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;white-space:nowrap}
-  .marquee div{display:inline-block;animation:mq 26s linear infinite;font-family:'Playfair Display',serif;font-size:18px;letter-spacing:.3em;color:rgba(212,175,55,.65)}
-  @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  footer{padding:56px 20px 40px;text-align:center;border-top:1px solid var(--line)}
-  footer .logo-txt{font-size:26px}
-  footer p{color:var(--muted);font-size:13px;margin-top:14px;font-weight:300}
-  .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s ease}
-  .reveal.vis{opacity:1;transform:none}
+  #stage{width:min(80vw,430px);height:min(80vw,430px)}
+  .brand-mh{font-size:clamp(30px,6vw,44px);letter-spacing:.18em;text-indent:.18em;color:var(--gold2);text-align:center;margin-top:2px;text-shadow:0 2px 18px rgba(217,169,74,.35)}
+  .brand-sub{font-family:Arial,sans-serif;font-size:clamp(12px,2.6vw,17px);letter-spacing:.52em;text-indent:.52em;color:#e8cf8f;text-align:center;margin-top:6px}
+  .barwrap{margin-top:26px;width:min(62vw,330px);height:3px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,#b98a2e,var(--gold2));border-radius:2px}
+  .pct{margin-top:10px;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.3em;color:#cfe0ee}
+  #enter{margin-top:20px;padding:14px 44px;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-family:Arial,sans-serif;font-size:13px;letter-spacing:.42em;text-indent:.42em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s,background .3s,color .3s}
+  #enter.show{opacity:1;pointer-events:auto}
+  #enter:hover{background:var(--gold);color:#0a0f16}
+  #site{opacity:0;transition:opacity 1s .3s}
+  #site.show{opacity:1}
+  header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;background:rgba(7,11,18,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(217,169,74,.25)}
+  .logo{font-size:20px;letter-spacing:.22em;color:var(--gold2)}
+  nav a{color:#dbe6f2;text-decoration:none;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.2em;margin-left:22px}
+  .hero{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 6vw;background:radial-gradient(900px 600px at 50% 30%,#16222f 0%,#070b12 70%)}
+  .hero h1{font-size:clamp(34px,7vw,72px);letter-spacing:.12em;color:#fff;font-weight:400}
+  .hero h1 span{color:var(--gold2)}
+  .hero p{margin-top:16px;font-family:Arial,sans-serif;color:#a9bccd;max-width:560px;line-height:1.7;font-size:15px}
+  .cta{margin-top:28px;padding:15px 40px;background:var(--gold);color:#0a0f16;border:none;font-family:Arial,sans-serif;letter-spacing:.3em;font-size:12px;cursor:pointer}
+  section{padding:70px 5vw}
+  section h2{font-size:clamp(24px,4vw,36px);letter-spacing:.14em;color:var(--gold2);text-align:center;font-weight:400}
+  .grid{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;max-width:1100px;margin-left:auto;margin-right:auto}
+  .card{background:#0d141f;border:1px solid rgba(217,169,74,.22);border-radius:14px;overflow:hidden;transition:transform .35s,border-color .35s}
+  .card:hover{transform:translateY(-6px);border-color:var(--gold)}
+  .card img{width:100%;height:210px;object-fit:cover;display:block}
+  .card .pad{padding:18px}
+  .card h3{font-size:18px;letter-spacing:.06em;color:#fff;font-weight:400}
+  .card p{font-family:Arial,sans-serif;font-size:13px;color:#9fb2c6;margin-top:8px;line-height:1.6}
+  .price{margin-top:12px;color:var(--gold2);font-size:17px}
+  footer{padding:34px 5vw;border-top:1px solid rgba(217,169,74,.25);text-align:center;font-family:Arial,sans-serif;font-size:12px;color:#8fa3b8;letter-spacing:.14em}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}
+  .reveal.in{opacity:1;transform:none}
 </style>
+<script type="importmap">
+{"imports":{"three":"./three.module.js"}}
+</script>
 </head>
 <body>
 
 <div id="loader">
-  <canvas id="gl"></canvas>
-  <div class="load-brand">MH</div>
-  <div class="load-sub">GLOBAL STORE</div>
-  <div class="load-bar-wrap"><div id="loadBar"></div></div>
-  <div id="loadPct">0%</div>
-  <button id="enterBtn">ENTER WEBSITE</button>
+  <div id="stage"></div>
+  <div class="brand-mh">MH</div>
+  <div class="brand-sub">GLOBAL STORE</div>
+  <div class="barwrap"><div class="bar" id="bar"></div></div>
+  <div class="pct" id="pct">0%</div>
+  <button id="enter">ENTER WEBSITE</button>
 </div>
 
 <div id="site">
   <header>
-    <div class="logo-txt">MH<span>GLOBAL STORE</span></div>
-    <nav><a href="#collection">COLLECTION</a><a href="#why">WHY MH</a><a href="#contact">CONTACT</a></nav>
+    <div class="logo">MH GLOBAL STORE</div>
+    <nav><a href="#products">PRODUCTS</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
   </header>
-
   <div class="hero">
-    <div class="kicker">PREMIUM PRODUCTS · GLOBAL STANDARDS</div>
-    <h1>Luxury, Delivered<br>With <em>Golden</em> Precision</h1>
-    <p>MH Global Store brings handpicked premium products to customers who refuse to compromise. Every piece is selected, checked and presented to a global standard.</p>
-    <div class="cta"><a class="btn btn-gold" href="#collection">SHOP THE COLLECTION</a><a class="btn btn-line" href="#why">OUR PROMISE</a></div>
-    <div class="stats">
-      <div class="stat"><b data-count="500">0</b><span>PREMIUM PRODUCTS</span></div>
-      <div class="stat"><b data-count="40">0</b><span>COUNTRIES SERVED</span></div>
-      <div class="stat"><b data-count="98">0</b><span>% HAPPY CUSTOMERS</span></div>
-    </div>
+    <h1>MH <span>GLOBAL STORE</span></h1>
+    <p>Premium products, carefully selected and beautifully presented. Luxury quality, honest prices, delivered with care.</p>
+    <button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
   </div>
-
-  <div class="marquee"><div>MH GLOBAL STORE ✦ PREMIUM QUALITY ✦ WORLDWIDE DELIVERY ✦ TRUSTED SERVICE ✦ MH GLOBAL STORE ✦ PREMIUM QUALITY ✦ WORLDWIDE DELIVERY ✦ TRUSTED SERVICE ✦&nbsp;</div></div>
-
-  <section id="collection">
-    <div class="sec-head reveal"><div class="kicker">THE COLLECTION</div><h2>Featured Premium Pieces</h2></div>
+  <section id="products">
+    <h2 class="reveal">PREMIUM COLLECTION</h2>
     <div class="grid">
-      <div class="card reveal"><div class="ph" style="background-image:url('work-product.webp')"><span class="tag">SIGNATURE</span></div><div class="body"><h3>Signature Series</h3><p>Our flagship line. Crafted materials, flawless finish, made to be noticed.</p><div class="price">From $249</div></div></div>
-      <div class="card reveal"><div class="ph" style="background-image:url('work-chrome.webp')"><span class="tag">NEW ARRIVAL</span></div><div class="body"><h3>Chrome Edition</h3><p>Bold, modern and unmistakably premium. Limited pieces each season.</p><div class="price">From $189</div></div></div>
-      <div class="card reveal"><div class="ph" style="background-image:url('work-arch.webp')"><span class="tag">LIMITED</span></div><div class="body"><h3>Heritage Line</h3><p>Timeless design with a golden touch. Built to last, styled to lead.</p><div class="price">From $329</div></div></div>
+      <div class="card reveal"><img src="work-chrome.webp" alt="Premium product"><div class="pad"><h3>Signature Piece</h3><p>Our most loved premium product, crafted with attention to every detail.</p><div class="price">Rs 12,999</div></div></div>
+      <div class="card reveal"><img src="work-product.webp" alt="Premium product"><div class="pad"><h3>Luxury Edition</h3><p>Limited luxury edition with premium finish and gift-ready packing.</p><div class="price">Rs 18,499</div></div></div>
+      <div class="card reveal"><img src="work-arch.webp" alt="Premium product"><div class="pad"><h3>Golden Collection</h3><p>Golden collection piece, made to stand out in every room.</p><div class="price">Rs 15,999</div></div></div>
     </div>
   </section>
-
-  <section id="why">
-    <div class="sec-head reveal"><div class="kicker">WHY MH</div><h2>The Golden Standard</h2></div>
-    <div class="why">
-      <div class="w reveal"><h3>Checked Quality</h3><p>Every product passes a strict quality check before it is listed. If it is not premium, it is not on MH.</p></div>
-      <div class="w reveal"><h3>Global Delivery</h3><p>Fast, tracked worldwide shipping with premium packaging that protects your order door to door.</p></div>
-      <div class="w reveal"><h3>Trusted Support</h3><p>Real people, quick answers. Our team supports you before and after every order.</p></div>
-      <div class="w reveal"><h3>Secure Ordering</h3><p>Simple ordering with clear pricing. No surprises, no hidden charges, ever.</p></div>
-    </div>
+  <section id="about">
+    <h2 class="reveal">ABOUT MH GLOBAL STORE</h2>
+    <p class="reveal" style="max-width:680px;margin:22px auto 0;text-align:center;font-family:Arial,sans-serif;color:#a9bccd;line-height:1.8;font-size:15px">MH Global Store brings premium products with premium presentation. Every product is checked, packed with care, and delivered to your door.</p>
   </section>
-
-  <footer id="contact">
-    <div class="logo-txt">MH<span>GLOBAL STORE</span></div>
-    <p>Premium products, global standards.<br>Demo website by Abiz Global Services.</p>
-  </footer>
+  <footer id="contact">MH GLOBAL STORE &nbsp;|&nbsp; PREMIUM SHOPPING &nbsp;|&nbsp; WHATSAPP ORDER AVAILABLE</footer>
 </div>
 
-<script src="three.min.js?v=2"></script>
-<script>
-(function(){
-  const canvas = document.getElementById('gl');
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 0.1, 5.3);
+<script type="module">
+import * as THREE from 'three';
+import { FontLoader } from './FontLoader.js';
+import { TextGeometry } from './TextGeometry.js';
 
-  // environment map for rich gold reflections (canvas gradient with warm hotspots)
-  const ec = document.createElement('canvas'); ec.width = 1024; ec.height = 512;
-  const ex = ec.getContext('2d');
-  const g = ex.createLinearGradient(0,0,0,512);
-  g.addColorStop(0,'#3a4356'); g.addColorStop(.45,'#141a24'); g.addColorStop(1,'#05070a');
-  ex.fillStyle = g; ex.fillRect(0,0,1024,512);
-  function spot(x,y,r,c){ const rg = ex.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,c); rg.addColorStop(1,'rgba(0,0,0,0)'); ex.fillStyle = rg; ex.fillRect(x-r,y-r,r*2,r*2); }
-  spot(200,120,190,'rgba(255,230,170,0.95)');
-  spot(820,90,150,'rgba(255,210,130,0.8)');
-  spot(540,60,110,'rgba(255,255,255,0.85)');
-  spot(380,420,160,'rgba(212,175,55,0.35)');
-  const envTex = new THREE.CanvasTexture(ec);
-  envTex.mapping = THREE.EquirectangularReflectionMapping;
-  envTex.colorSpace = THREE.SRGBColorSpace;
+const stage = document.getElementById('stage');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+camera.position.set(0, 0.15, 5.6);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+
+(function makeEnv(){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0,0,0,256);
+  grad.addColorStop(0,'#3a4a5e'); grad.addColorStop(0.42,'#f7e3a1'); grad.addColorStop(0.5,'#fff6d8'); grad.addColorStop(0.58,'#8a6a2a'); grad.addColorStop(1,'#0a0f16');
+  g.fillStyle = grad; g.fillRect(0,0,512,256);
+  g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(60,40,90,26); g.fillRect(340,30,70,20);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromEquirectangular(envTex).texture;
-
-  const gold = new THREE.MeshStandardMaterial({color:0xd9a83c, metalness:1, roughness:0.24, envMapIntensity:1.5});
-  const goldBright = new THREE.MeshStandardMaterial({color:0xf5cd6b, metalness:0.82, roughness:0.28, envMapIntensity:1.9, emissive:0x3a2703, emissiveIntensity:0.32});
-  const crystal = new THREE.MeshPhysicalMaterial({color:0x232b38, metalness:0.85, roughness:0.12, flatShading:true, envMapIntensity:1.6, clearcoat:0.6, clearcoatRoughness:0.25});
-
-  const group = new THREE.Group(); scene.add(group);
-  const globe = new THREE.Group(); group.add(globe);
-
-  // crystal core
-  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 2), crystal);
-  globe.add(core);
-
-  // gold wireframe shell
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1.03, 28, 20),
-    new THREE.MeshBasicMaterial({color:0xc9a13b, wireframe:true, transparent:true, opacity:0.32}));
-  globe.add(shell);
-
-  // bold latitude / longitude rings
-  function ring(r, tube, rx, ry, rz, mat){
-    const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 10, 90), mat || gold);
-    m.rotation.set(rx||0, ry||0, rz||0); return m;
-  }
-  globe.add(ring(1.04, 0.012, Math.PI/2, 0, 0));                 // equator
-  [0.42, -0.42, 0.78, -0.78].forEach(function(y){
-    const r = Math.sqrt(1.04*1.04 - y*y);
-    const m = ring(r, 0.007, Math.PI/2, 0, 0); m.position.y = y; globe.add(m);
-  });
-  for (let i=0;i<6;i++) globe.add(ring(1.04, 0.007, 0, i*Math.PI/6, 0)); // meridians
-
-  // orbit swoosh ring
-  const orbit = ring(1.34, 0.022, 1.12, 0, 0.42, goldBright);
-  orbit.position.y = -0.1;
-  group.add(orbit);
-
-  // MH letters, real extruded 3D
-  function letterShape(pts){
-    const s = new THREE.Shape();
-    s.moveTo(pts[0][0], pts[0][1]);
-    for (let i=1;i<pts.length;i++) s.lineTo(pts[i][0], pts[i][1]);
-    s.closePath(); return s;
-  }
-  const mPts = [[0,0],[0,1],[0.20,1],[0.5,0.42],[0.80,1],[1,1],[1,0],[0.79,0],[0.79,0.52],[0.5,0.16],[0.21,0.52],[0.21,0]];
-  const hPts = [[0,0],[0,1],[0.23,1],[0.23,0.60],[0.77,0.60],[0.77,1],[1,1],[1,0],[0.77,0],[0.77,0.40],[0.23,0.40],[0.23,0]];
-  const exOpt = {depth:0.16, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.022, bevelSegments:3, steps:1};
-  const letters = new THREE.Group();
-  const mMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(letterShape(mPts), exOpt), goldBright);
-  const hMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(letterShape(hPts), exOpt), goldBright);
-  mMesh.position.set(-0.86, -0.42, 0); mMesh.scale.setScalar(0.84);
-  hMesh.position.set(0.06, -0.42, 0);  hMesh.scale.setScalar(0.84);
-  letters.add(mMesh, hMesh);
-  letters.position.z = 1.06;
-  group.add(letters);
-
-  // gold dust particles
-  const pGeo = new THREE.BufferGeometry();
-  const N = 260, pos = new Float32Array(N*3);
-  for (let i=0;i<N;i++){ const r = 1.7 + Math.random()*1.6, t = Math.random()*Math.PI*2, p = Math.acos(2*Math.random()-1);
-    pos[i*3] = r*Math.sin(p)*Math.cos(t); pos[i*3+1] = r*Math.cos(p)*0.8; pos[i*3+2] = r*Math.sin(p)*Math.sin(t); }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({color:0xe9c766, size:0.028, transparent:true, opacity:0.85}));
-  scene.add(dust);
-
-  const key = new THREE.DirectionalLight(0xffe9b8, 2.2); key.position.set(4,5,6); scene.add(key);
-  const front = new THREE.PointLight(0xffdf9e, 34, 30); front.position.set(0, 0.6, 5.2); scene.add(front);
-  const rim = new THREE.DirectionalLight(0x9db8ff, 0.7); rim.position.set(-5,2,-4); scene.add(rim);
-  scene.add(new THREE.AmbientLight(0x33405a, 0.8));
-
-  let mx=0, my=0;
-  window.addEventListener('pointermove', function(e){ mx = (e.clientX/window.innerWidth - .5)*2; my = (e.clientY/window.innerHeight - .5)*2; });
-
-  function resize(){
-    const s = canvas.clientWidth;
-    renderer.setSize(s, s, false);
-    camera.aspect = 1; camera.updateProjectionMatrix();
-  }
-  window.addEventListener('resize', resize); resize();
-
-  const clock = new THREE.Clock();
-  let running = true;
-  function tick(){
-    if (!running) return;
-    const t = clock.getElapsedTime();
-    globe.rotation.y = t * 0.45;
-    core.rotation.y = -t * 0.12;
-    orbit.rotation.z = 0.42 + Math.sin(t*0.4)*0.05;
-    letters.position.y = Math.sin(t*1.4)*0.035;
-    group.rotation.y += ((mx*0.28) - group.rotation.y) * 0.05;
-    group.rotation.x += ((my*0.16) - group.rotation.x) * 0.05;
-    dust.rotation.y = t * 0.05;
-    renderer.render(scene, camera);
-    requestAnimationFrame(tick);
-  }
-  tick();
-
-  // loading progress
-  const bar = document.getElementById('loadBar'), pct = document.getElementById('loadPct'), btn = document.getElementById('enterBtn');
-  let p = 0;
-  const iv = setInterval(function(){
-    p += Math.random()*7 + 2.5;
-    if (p >= 100){ p = 100; clearInterval(iv); btn.classList.add('show'); }
-    bar.style.width = p + '%';
-    pct.textContent = Math.floor(p) + '%';
-  }, 130);
-
-  btn.addEventListener('click', function(){
-    document.getElementById('loader').classList.add('done');
-    document.getElementById('site').classList.add('in');
-    setTimeout(function(){ running = false; }, 1600);
-    startSite();
-  });
-
-  function startSite(){
-    const io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('vis'); }); }, {threshold:0.15});
-    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
-    document.querySelectorAll('[data-count]').forEach(function(el){
-      const target = +el.dataset.count; let n = 0;
-      const step = setInterval(function(){ n += Math.ceil(target/40); if(n>=target){n=target;clearInterval(step);} el.textContent = n + (target===98?'%':'+'); }, 40);
-    });
-    document.querySelectorAll('.card').forEach(function(card){
-      card.addEventListener('pointermove', function(e){
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
-        card.style.transform = 'rotateY(' + (x*14) + 'deg) rotateX(' + (-y*14) + 'deg) translateY(-4px)';
-      });
-      card.addEventListener('pointerleave', function(){ card.style.transform = ''; });
-    });
-  }
+  scene.environment = pmrem.fromEquirectangular(tex).texture;
 })();
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const key = new THREE.DirectionalLight(0xfff0c4, 1.6); key.position.set(3,2.5,4); scene.add(key);
+const rim = new THREE.PointLight(0xd9a94a, 30, 30); rim.position.set(-3.5,-1,2.5); scene.add(rim);
+
+const logo = new THREE.Group();
+scene.add(logo);
+const R = 1.3;
+
+const earthTex = new THREE.TextureLoader().load('./earth-gold.jpg');
+const inner = new THREE.Mesh(
+  new THREE.SphereGeometry(R*0.97, 48, 32),
+  new THREE.MeshStandardMaterial({ map: earthTex, flatShading: true, roughness: 0.38, metalness: 0.18, envMapIntensity: 0.55 })
+);
+logo.add(inner);
+
+const wireMat = new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.28, envMapIntensity: 1.2 });
+const wire = new THREE.Group();
+for (let i=0;i<12;i++){
+  const t = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0075, 8, 128), wireMat);
+  t.rotation.y = i*Math.PI/12; wire.add(t);
+}
+[-60,-40,-20,0,20,40,60].forEach(deg=>{
+  const lat = deg*Math.PI/180, r = R*Math.cos(lat), y = R*Math.sin(lat);
+  const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0075, 8, 128), wireMat);
+  t.rotation.x = Math.PI/2; t.position.y = y; wire.add(t);
+});
+logo.add(wire);
+
+const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(R*1.32, 0.035, 20, 160),
+  new THREE.MeshStandardMaterial({ color: 0xd9a94a, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 })
+);
+ring.rotation.set(1.45, 0.1, -0.45);
+logo.add(ring);
+
+new FontLoader().load('./droid_serif_bold.typeface.json', font => {
+  const geo = new TextGeometry('MH', {
+    font, size: 0.74, height: 0.3, curveSegments: 10,
+    bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.028, bevelSegments: 4
+  });
+  geo.computeBoundingBox();
+  const w = geo.boundingBox.max.x - geo.boundingBox.min.x;
+  const h = geo.boundingBox.max.y - geo.boundingBox.min.y;
+  const mh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 1, roughness: 0.32, envMapIntensity: 0.9 }));
+  mh.position.set(-w/2, -h/2, R*0.7);
+  logo.add(mh);
+});
+
+const pGeo = new THREE.BufferGeometry();
+const N = 260, pos = new Float32Array(N*3);
+for (let i=0;i<N;i++){
+  const r = 2.1 + Math.random()*1.6, th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1);
+  pos[i*3] = r*Math.sin(ph)*Math.cos(th); pos[i*3+1] = r*Math.cos(ph)*0.8; pos[i*3+2] = r*Math.sin(ph)*Math.sin(th);
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xf3d27a, size: 0.022, transparent: true, opacity: 0.75 }));
+scene.add(dust);
+
+let dragging=false, px=0, py=0, vx=0, vy=0, mx=0, my=0;
+stage.addEventListener('pointerdown', e=>{ dragging=true; px=e.clientX; py=e.clientY; });
+addEventListener('pointerup', ()=> dragging=false);
+addEventListener('pointermove', e=>{
+  mx = (e.clientX/innerWidth - .5); my = (e.clientY/innerHeight - .5);
+  if(!dragging) return;
+  vx = (e.clientX-px)*0.0007; vy = (e.clientY-py)*0.0005;
+  logo.rotation.y += (e.clientX-px)*0.009; logo.rotation.x += (e.clientY-py)*0.005;
+  px=e.clientX; py=e.clientY;
+});
+
+const clock = new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const t = clock.getElapsedTime();
+  if(!dragging){
+    logo.rotation.y += 0.008 + vx; vx *= 0.96;
+    logo.rotation.x += vy; vy *= 0.95; logo.rotation.x *= 0.99;
+    logo.rotation.x += ((my*0.25) - logo.rotation.x)*0.02;
+  }
+  logo.position.y = Math.sin(t*1.3)*0.045;
+  inner.rotation.y = t*0.05;
+  wire.rotation.y = t*0.05;
+  dust.rotation.y = t*0.02;
+  renderer.render(scene, camera);
+}
+loop();
+addEventListener('resize', ()=> renderer.setSize(stage.clientWidth, stage.clientHeight));
+
+let p = 0;
+const bar = document.getElementById('bar'), pct = document.getElementById('pct'), enter = document.getElementById('enter');
+const iv = setInterval(()=>{
+  p += Math.random()*3.2 + 1.2;
+  if(p >= 100){ p = 100; clearInterval(iv); pct.textContent = '100% — READY'; enter.classList.add('show'); }
+  else pct.textContent = Math.floor(p) + '%';
+  bar.style.width = p + '%';
+}, 85);
+enter.addEventListener('click', ()=>{
+  document.getElementById('loader').classList.add('done');
+  document.getElementById('site').classList.add('show');
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); }), {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+});
 </script>
 </body>
 </html>
