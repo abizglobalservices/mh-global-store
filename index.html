@@ -247,8 +247,9 @@ addEventListener('pointerup', ()=> dragging=false);
 addEventListener('pointermove', e=>{
   mx = (e.clientX/innerWidth - .5); my = (e.clientY/innerHeight - .5);
   if(!dragging || !assembled) return;
-  vx = (e.clientX-px)*0.0007; vy = (e.clientY-py)*0.0005;
-  logo.rotation.y += (e.clientX-px)*0.009; logo.rotation.x += (e.clientY-py)*0.005;
+  /* drag tilts the logo only a little, so the MH letters never turn side-on or backwards */
+  logo.rotation.y = Math.max(-0.55, Math.min(0.55, logo.rotation.y + (e.clientX-px)*0.009));
+  logo.rotation.x = Math.max(-0.35, Math.min(0.35, logo.rotation.x + (e.clientY-py)*0.005));
   px=e.clientX; py=e.clientY;
 });
 
@@ -293,13 +294,17 @@ function loop(){
     const st = (performance.now() - settleStart)/1000;
     const pulse = st < 0.9 ? Math.sin(st/0.9*Math.PI)*0.02 : 0;
     logo.scale.setScalar(logoScale * (1 + pulse));
-    spinAngle += dt*0.14;
+    /* only the globe spins. The MH letters stay front and readable like the reference,
+       with a gentle sway and mouse parallax instead of a full rotation. */
+    spinAngle += dt*0.28;
     inner.rotation.y = spinAngle;
     wire.rotation.y = spinAngle;
     if(!dragging){
-      logo.rotation.y += dt*0.35 + vx; vx *= 0.94;
-      logo.rotation.x += vy; vy *= 0.94;
-      logo.rotation.x += ((my*0.22) - logo.rotation.x)*Math.min(1, dt*3);
+      const targetY = mx*0.22 + Math.sin(t*0.45)*0.05;
+      const targetX = my*0.14;
+      const ease = Math.min(1, dt*2.5);
+      logo.rotation.y += (targetY - logo.rotation.y)*ease;
+      logo.rotation.x += (targetX - logo.rotation.x)*ease;
     }
   } else {
     logo.rotation.y = Math.sin(t*0.4)*0.1;
